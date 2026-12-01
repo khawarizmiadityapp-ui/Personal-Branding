@@ -8,11 +8,15 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Code2,
   Pause,
   Play,
   SlidersHorizontal,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { Tag } from "@/components/ui/Tag";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { cn } from "@/lib/utils";
 import { SpiralCanvas, type SpiralCanvasHandle } from "./SpiralCanvas";
 import type { SpiralConfig, SpiralItem } from "./types";
 
@@ -52,13 +56,13 @@ export function SpiralGallery({ items, config }: SpiralGalleryProps) {
   }
 
   return (
-    <div className="space-y-5">
-      {/* Main Canvas Stage or Accessible Static Fallback */}
+    <div className="space-y-4">
+      {/* Main 3D Orbital Stage or Accessible Static Fallback */}
       {canvasUnavailable || showStaticFallback ? (
         <div
           role="region"
           aria-label="Selected Works static gallery fallback"
-          className="grid grid-cols-1 gap-4 border border-border-subtle bg-bg-secondary p-5 sm:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-4 border border-border-subtle bg-bg-secondary p-5 sm:grid-cols-2 lg:grid-cols-4"
         >
           {boundedItems.map((item, idx) => (
             <Link
@@ -66,25 +70,25 @@ export function SpiralGallery({ items, config }: SpiralGalleryProps) {
               href={`/work/${item.slug}`}
               className="group border border-border-subtle bg-bg-primary p-3 transition-colors hover:border-accent"
             >
-              <div className="relative aspect-[16/11] w-full overflow-hidden bg-surface">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface">
                 <Image
                   src={item.src}
                   alt={`${item.title} — ${item.frameLabel}`}
                   fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                 />
               </div>
-              <div className="mt-3 flex items-center justify-between">
-                <div>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <div className="min-w-0">
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
                     {String(idx + 1).padStart(2, "0")} · {item.category}
                   </p>
-                  <p className="mt-1 font-display text-base font-semibold uppercase text-text-primary">
+                  <p className="mt-1 truncate font-display text-sm font-semibold uppercase text-text-primary">
                     {item.title}
                   </p>
                 </div>
-                <ArrowUpRight className="h-4 w-4 text-text-secondary transition-colors group-hover:text-accent" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-text-secondary transition-colors group-hover:text-accent" />
               </div>
             </Link>
           ))}
@@ -104,118 +108,190 @@ export function SpiralGallery({ items, config }: SpiralGalleryProps) {
         />
       )}
 
-      {/* Active Frame Telemetry + Accessible Controls */}
-      <div className="grid grid-cols-1 gap-4 border border-border-subtle bg-bg-secondary p-4 md:grid-cols-12 md:items-center md:p-5">
-        {/* Active Project Readout */}
-        <div className="md:col-span-5 space-y-1">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
-              {String(activeIndex + 1).padStart(2, "0")} /{" "}
-              {String(boundedItems.length).padStart(2, "0")}
-            </span>
-            <span className="text-border-subtle" aria-hidden="true">
-              /
-            </span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary">
-              {activeItem.category}
-            </span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary">
-              · {activeItem.frameLabel}
-            </span>
+      {/* Interactive Project Explorer HUD */}
+      <div className="border border-border-subtle bg-bg-secondary">
+        {/* Top Explorer Row: Active Project Specs & Actions */}
+        <div className="grid grid-cols-1 gap-6 border-b border-border-subtle p-5 lg:grid-cols-12 lg:items-center lg:p-6">
+          <div className="lg:col-span-7">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeItem.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-3"
+              >
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+                    {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                    {String(boundedItems.length).padStart(2, "0")}
+                  </span>
+                  <span className="text-border-subtle" aria-hidden="true">
+                    /
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary">
+                    {activeItem.category}
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary">
+                    · {activeItem.year}
+                  </span>
+                </div>
+
+                <h3 className="font-display text-2xl font-bold uppercase tracking-tight text-text-primary md:text-3xl">
+                  {activeItem.title}
+                </h3>
+
+                <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">
+                  {activeItem.description}
+                </p>
+
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {activeItem.technologies.slice(0, 6).map((tech) => (
+                    <Tag key={tech}>{tech}</Tag>
+                  ))}
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
-          <div className="flex items-center gap-3">
-            <h3 className="font-display text-xl font-bold uppercase tracking-tight text-text-primary md:text-2xl">
-              {activeItem.title}
-            </h3>
+
+          <div className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end">
             <Link
               href={`/work/${activeItem.slug}`}
-              className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-accent underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-2 border border-accent bg-accent px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent-ink transition-colors duration-200 hover:bg-[#e4ff7a]"
             >
-              <span>Inspect</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Explore Case Study</span>
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
+
+            {activeItem.github && (
+              <a
+                href={activeItem.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 border border-border-subtle bg-bg-primary px-4 py-3 font-mono text-xs uppercase tracking-[0.14em] text-text-primary transition-colors duration-200 hover:border-accent hover:text-accent"
+              >
+                <Code2 className="h-4 w-4" aria-hidden="true" />
+                <span>GitHub</span>
+              </a>
+            )}
           </div>
         </div>
 
-        {/* Step & Autoplay Controls */}
-        <div className="flex flex-wrap items-center gap-2 md:col-span-4 md:justify-center">
-          <button
-            type="button"
-            onClick={() => canvasHandleRef.current?.stepPrev()}
-            disabled={canvasUnavailable || showStaticFallback}
-            aria-label="Previous project frame"
-            className="inline-flex h-10 w-10 items-center justify-center border border-border-subtle bg-bg-primary text-text-primary transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
+        {/* Bottom Control Row: Direct Orbital Jump Rail + Playback Controls */}
+        <div className="flex flex-col gap-4 px-5 py-4 lg:flex-row lg:items-center lg:justify-between lg:px-6">
+          {/* Direct 01..08 Orbital Object Selector */}
+          <div
+            role="tablist"
+            aria-label="Jump to project object in 3D spiral"
+            className="flex flex-wrap items-center gap-1.5"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
+            {boundedItems.map((item, idx) => {
+              const isCurrent = idx === activeIndex;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  title={item.title}
+                  onClick={() => {
+                    setActiveIndex(idx);
+                    canvasHandleRef.current?.focusIndex(idx);
+                  }}
+                  disabled={canvasUnavailable || showStaticFallback}
+                  className={cn(
+                    "h-8 min-w-8 border px-2 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors duration-200 cursor-pointer disabled:opacity-40",
+                    isCurrent
+                      ? "border-accent bg-accent text-accent-ink font-semibold"
+                      : "border-border-subtle bg-bg-primary text-text-secondary hover:border-text-primary hover:text-text-primary"
+                  )}
+                >
+                  {String(idx + 1).padStart(2, "0")}
+                </button>
+              );
+            })}
+          </div>
 
-          <button
-            type="button"
-            onClick={handleTogglePlay}
-            disabled={canvasUnavailable || showStaticFallback || reducedMotion}
-            aria-label={effectivePlaying ? "Pause spiral autoplay" : "Resume spiral autoplay"}
-            className="inline-flex h-10 items-center gap-2 border border-border-subtle bg-bg-primary px-4 font-mono text-[11px] uppercase tracking-[0.14em] text-text-primary transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
-          >
-            {effectivePlaying ? (
-              <>
-                <Pause className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                <span>Pause</span>
-              </>
-            ) : (
-              <>
-                <Play className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                <span>Play</span>
-              </>
+          {/* Step, Autoplay, Sensitivity & View Toggle */}
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => canvasHandleRef.current?.stepPrev()}
+                disabled={canvasUnavailable || showStaticFallback}
+                aria-label="Previous project object"
+                className="inline-flex h-9 w-9 items-center justify-center border border-border-subtle bg-bg-primary text-text-primary transition-colors hover:border-accent hover:text-accent disabled:opacity-40 cursor-pointer"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleTogglePlay}
+                disabled={canvasUnavailable || showStaticFallback || reducedMotion}
+                aria-label={effectivePlaying ? "Pause spiral orbit" : "Resume spiral orbit"}
+                className="inline-flex h-9 items-center gap-2 border border-border-subtle bg-bg-primary px-3.5 font-mono text-[11px] uppercase tracking-[0.14em] text-text-primary transition-colors hover:border-accent hover:text-accent disabled:opacity-40 cursor-pointer"
+              >
+                {effectivePlaying ? (
+                  <>
+                    <Pause className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                    <span>Pause</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                    <span>Orbit</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => canvasHandleRef.current?.stepNext()}
+                disabled={canvasUnavailable || showStaticFallback}
+                aria-label="Next project object"
+                className="inline-flex h-9 w-9 items-center justify-center border border-border-subtle bg-bg-primary text-text-primary transition-colors hover:border-accent hover:text-accent disabled:opacity-40 cursor-pointer"
+              >
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <label className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-text-secondary">
+              <SlidersHorizontal className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              <span className="sr-only">Orbit sensitivity</span>
+              <input
+                type="range"
+                min={0.4}
+                max={2}
+                step={0.1}
+                value={sensitivity}
+                onChange={(event) => setSensitivity(Number(event.target.value))}
+                disabled={canvasUnavailable || showStaticFallback}
+                aria-label="Spiral orbit sensitivity"
+                className="h-1 w-20 cursor-pointer accent-[#D7FF48]"
+              />
+              <span className="w-8 text-right text-text-primary">
+                {sensitivity.toFixed(1)}x
+              </span>
+            </label>
+
+            {!canvasUnavailable && (
+              <button
+                type="button"
+                onClick={() => setShowStaticFallback((prev) => !prev)}
+                className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-secondary underline-offset-4 transition-colors hover:text-accent hover:underline cursor-pointer"
+              >
+                {showStaticFallback ? "3D Spiral View" : "Grid View"}
+              </button>
             )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => canvasHandleRef.current?.stepNext()}
-            disabled={canvasUnavailable || showStaticFallback}
-            aria-label="Next project frame"
-            className="inline-flex h-10 w-10 items-center justify-center border border-border-subtle bg-bg-primary text-text-primary transition-colors hover:border-accent hover:text-accent disabled:opacity-40"
-          >
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Sensitivity + Accessible View Toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-4 md:col-span-3 md:justify-end">
-          <label className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-text-secondary">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-            <span className="sr-only">Animation sensitivity</span>
-            <input
-              type="range"
-              min={0.4}
-              max={2}
-              step={0.1}
-              value={sensitivity}
-              onChange={(event) => setSensitivity(Number(event.target.value))}
-              disabled={canvasUnavailable || showStaticFallback}
-              aria-label="Spiral animation sensitivity"
-              className="h-1 w-20 cursor-pointer accent-[#D7FF48]"
-            />
-            <span className="w-8 text-right text-text-primary">
-              {sensitivity.toFixed(1)}x
-            </span>
-          </label>
-
-          {!canvasUnavailable && (
-            <button
-              type="button"
-              onClick={() => setShowStaticFallback((prev) => !prev)}
-              className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-secondary underline-offset-4 transition-colors hover:text-accent hover:underline"
-            >
-              {showStaticFallback ? "3D Spiral View" : "Grid View"}
-            </button>
-          )}
+          </div>
         </div>
       </div>
 
       {reducedMotion && !showStaticFallback && (
         <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-secondary">
-          Reduced motion preference detected — autoplay paused. Use buttons or arrow keys to step frames.
+          Reduced motion preference detected — auto-orbit paused. Use index buttons or arrow keys to explore projects.
         </p>
       )}
     </div>

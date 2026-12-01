@@ -255,6 +255,9 @@ export interface SpiralProjectPhoto {
   year: string;
   slug: string;
   frameLabel: string;
+  description: string;
+  technologies: string[];
+  github?: string;
 }
 
 export const MAX_SPIRAL_PHOTOS = 20;
@@ -275,6 +278,9 @@ export function getSpiralGalleryPhotos(maxItems: number = MAX_SPIRAL_PHOTOS): Sp
           year: project.year,
           slug: project.slug,
           frameLabel: `FRAME ${String(frameIndex + 1).padStart(2, "0")}`,
+          description: project.description,
+          technologies: project.technologies,
+          github: project.github,
         });
       }
     });

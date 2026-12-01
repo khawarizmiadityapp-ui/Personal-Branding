@@ -41,21 +41,21 @@ export interface SpiralConfig {
 }
 
 export const DEFAULT_SPIRAL_CONFIG: SpiralConfig = {
-  photoWidth: 270,
-  photoAspectRatio: 1.42,
-  imageSpacing: 0.72,
-  spiralRadius: 310,
-  turnHeight: 330,
-  spiralDepth: 1,
-  perspective: 980,
-  tilt: 0.08,
-  backFaceOpacity: 0.2,
-  edgeFlareIntensity: 0.9,
+  photoWidth: 288,
+  photoAspectRatio: 1.5,
+  imageSpacing: 0.78,
+  spiralRadius: 325,
+  turnHeight: 350,
+  spiralDepth: 1.08,
+  perspective: 960,
+  tilt: 0.16,
+  backFaceOpacity: 0.22,
+  edgeFlareIntensity: 0.95,
   smearIntensity: 0.85,
-  chromaticFringeIntensity: 0.8,
-  waveAmplitude: 8,
+  chromaticFringeIntensity: 0.85,
+  waveAmplitude: 10,
   rotationSensitivity: 1,
-  autoplaySpeed: 0.26,
+  autoplaySpeed: 0.22,
   accentColors: {
     primary: "#D7FF48",
     flare: "#F6FFD1",
@@ -67,10 +67,10 @@ export const DEFAULT_SPIRAL_CONFIG: SpiralConfig = {
     textSecondary: "#A1A4AA",
   },
   cornerLabels: {
-    topLeft: "REEL FLUX // 3D SPIRAL",
-    topRight: "CANVAS 2D ENGINE",
-    bottomLeft: "DRAG · WHEEL · ARROWS",
-    bottomRight: "SELECTED WORKS",
+    topLeft: "ORBITAL // 3D SPIRAL REEL",
+    topRight: "SPATIAL CANVAS 2D",
+    bottomLeft: "DRAG · ORBIT · CLICK TO INSPECT",
+    bottomRight: "EXPLORABLE ARCHIVE",
   },
 };
 
@@ -83,6 +83,7 @@ export interface ProjectedCard {
   width: number;
   height: number;
   foreshortenX: number;
+  rotation: number; // dynamic 3D banking roll angle in radians
   scale: number;
   depth: number; // normalized -1 (far) to +1 (front)
   opacity: number;
@@ -92,6 +93,7 @@ export interface ProjectedCard {
   tangentY: number;
   isFront: boolean;
   isFocused: boolean;
+  isHovered: boolean;
 }
 
 export type ImageLoadStatus = "idle" | "loading" | "loaded" | "error";

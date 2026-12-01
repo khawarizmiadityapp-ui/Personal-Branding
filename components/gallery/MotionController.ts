@@ -13,6 +13,10 @@ export class MotionController {
   private spacing = 0.72;
   private reducedMotion = false;
   private settleCooldown = 0;
+  private orbitX = 0;
+  private orbitY = 0;
+  private targetOrbitX = 0;
+  private targetOrbitY = 0;
 
   constructor(options?: {
     autoplay?: boolean;
@@ -47,7 +51,22 @@ export class MotionController {
     this.reducedMotion = reduced;
     if (reduced) {
       this.velocity = 0;
+      this.orbitX = 0;
+      this.orbitY = 0;
+      this.targetOrbitX = 0;
+      this.targetOrbitY = 0;
     }
+  }
+
+  setPointerNormalized(nx: number, ny: number) {
+    if (this.reducedMotion) return;
+    this.targetOrbitX = Math.max(-1, Math.min(1, nx));
+    this.targetOrbitY = Math.max(-1, Math.min(1, ny));
+  }
+
+  clearPointer() {
+    this.targetOrbitX = 0;
+    this.targetOrbitY = 0;
   }
 
   beginDrag() {
@@ -107,8 +126,18 @@ export class MotionController {
     this.settleCooldown = 1.2;
   }
 
-  update(dtSeconds: number): { phase: number; velocity: number } {
+  update(dtSeconds: number): {
+    phase: number;
+    velocity: number;
+    orbitX: number;
+    orbitY: number;
+  } {
     const dt = Math.min(0.05, Math.max(0.001, dtSeconds));
+
+    // Smooth camera orbit damping
+    const orbitLerp = Math.min(1, dt * 4.5);
+    this.orbitX += (this.targetOrbitX - this.orbitX) * orbitLerp;
+    this.orbitY += (this.targetOrbitY - this.orbitY) * orbitLerp;
 
     if (this.settleCooldown > 0) {
       this.settleCooldown = Math.max(0, this.settleCooldown - dt);
@@ -116,7 +145,12 @@ export class MotionController {
 
     if (this.isDragging) {
       this.velocity *= Math.exp(-6 * dt);
-      return { phase: this.phase, velocity: this.velocity };
+      return {
+        phase: this.phase,
+        velocity: this.velocity,
+        orbitX: this.orbitX,
+        orbitY: this.orbitY,
+      };
     }
 
     if (this.targetPhase !== null) {
@@ -132,7 +166,12 @@ export class MotionController {
         this.velocity = 0;
         this.targetPhase = null;
       }
-      return { phase: this.phase, velocity: this.velocity };
+      return {
+        phase: this.phase,
+        velocity: this.velocity,
+        orbitX: this.orbitX,
+        orbitY: this.orbitY,
+      };
     }
 
     // Apply inertia decay
@@ -149,7 +188,12 @@ export class MotionController {
 
     this.phase += this.velocity * dt;
 
-    return { phase: this.phase, velocity: this.velocity };
+    return {
+      phase: this.phase,
+      velocity: this.velocity,
+      orbitX: this.orbitX,
+      orbitY: this.orbitY,
+    };
   }
 
   getState() {

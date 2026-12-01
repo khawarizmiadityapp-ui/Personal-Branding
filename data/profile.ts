@@ -120,11 +120,6 @@ export const profile: ProfileData = {
         href: "https://wa.me/6285798125862",
         placeholder: "+62 857-9812-5862",
       },
-      {
-        label: "LinkedIn",
-        handle: "Add your LinkedIn profile URL",
-        placeholder: "linkedin.com/in/your-profile",
-      },
     ],
   },
 };

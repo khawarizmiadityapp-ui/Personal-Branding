@@ -2,13 +2,41 @@ import { EdgeEffects } from "./EdgeEffects";
 import type { ImageLoader } from "./ImageLoader";
 import type { ProjectedCard, SpiralConfig } from "./types";
 
+interface AmbientParticle {
+  x: number; // normalized 0..1
+  y: number; // normalized 0..1
+  size: number;
+  alpha: number;
+  depth: number; // parallax multiplier
+}
+
+function createAmbientParticles(count: number): AmbientParticle[] {
+  const particles: AmbientParticle[] = [];
+  let seed = 1337;
+  const nextRand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: nextRand(),
+      y: nextRand(),
+      size: 0.7 + nextRand() * 1.4,
+      alpha: 0.12 + nextRand() * 0.34,
+      depth: 0.3 + nextRand() * 1.1,
+    });
+  }
+  return particles;
+}
+
 /**
- * Canvas 2D renderer for the 3D Spiral Image Gallery.
- * Renders subtle helix guide geometry, depth-sorted project photographs,
- * REEL FLUX edge treatments, crisp metadata overlays, and corner HUD labels.
+ * Spatial Canvas 2D renderer for the 3D Orbital Spiral Reel.
+ * Renders ambient depth dust, intersecting 3D orbital wireframe rings,
+ * banked depth-sorted project slabs, REEL FLUX edge treatments, and focus reticles.
  */
 export class SpiralRenderer {
   private edgeEffects = new EdgeEffects();
+  private particles = createAmbientParticles(64);
 
   render(
     ctx: CanvasRenderingContext2D,
@@ -19,61 +47,117 @@ export class SpiralRenderer {
     config: SpiralConfig,
     imageLoader: ImageLoader,
     activeIndex: number,
-    totalItems: number
+    totalItems: number,
+    orbitX = 0,
+    orbitY = 0
   ) {
     ctx.clearRect(0, 0, viewportWidth, viewportHeight);
 
-    // Subtle atmospheric vignette + central helix guide
-    this.renderBackdrop(ctx, viewportWidth, viewportHeight, config);
+    this.renderSpatialBackdrop(
+      ctx,
+      viewportWidth,
+      viewportHeight,
+      config,
+      orbitX,
+      orbitY
+    );
 
-    // Render depth-sorted cards (back -> front)
+    // Render depth-sorted 3D project objects (back -> front)
     for (const card of cards) {
       this.renderCard(ctx, card, velocity, config, imageLoader);
     }
 
-    // Minimal editorial corner labels
-    this.renderCornerLabels(ctx, viewportWidth, viewportHeight, config, activeIndex, totalItems);
+    this.renderCornerLabels(
+      ctx,
+      viewportWidth,
+      viewportHeight,
+      config,
+      activeIndex,
+      totalItems
+    );
   }
 
-  private renderBackdrop(
+  private renderSpatialBackdrop(
     ctx: CanvasRenderingContext2D,
     w: number,
     h: number,
-    config: SpiralConfig
+    config: SpiralConfig,
+    orbitX: number,
+    orbitY: number
   ) {
-    const cx = w * 0.5;
-    const cy = h * 0.5;
+    const cx = w * 0.5 + orbitX * 16;
+    const cy = h * 0.5 + orbitY * 12;
 
-    // Subtle center ambient depth
-    const bgGrad = ctx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(w, h) * 0.62);
-    bgGrad.addColorStop(0, "rgba(28, 31, 36, 0.45)");
-    bgGrad.addColorStop(0.55, "rgba(15, 17, 21, 0.25)");
+    // Subtle deep-space ambient core glow
+    const bgGrad = ctx.createRadialGradient(
+      cx,
+      cy,
+      18,
+      cx,
+      cy,
+      Math.max(w, h) * 0.62
+    );
+    bgGrad.addColorStop(0, "rgba(32, 36, 44, 0.52)");
+    bgGrad.addColorStop(0.45, "rgba(16, 18, 23, 0.28)");
     bgGrad.addColorStop(1, "rgba(9, 10, 12, 0)");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle vertical spine & elliptical orbital ring guide
+    // Subtle spatial particle dust with pointer parallax
     ctx.save();
-    ctx.strokeStyle = "rgba(40, 43, 48, 0.55)";
+    for (const p of this.particles) {
+      const px = ((p.x * w - orbitX * 18 * p.depth) % w + w) % w;
+      const py = ((p.y * h - orbitY * 14 * p.depth) % h + h) % h;
+      ctx.fillStyle = `rgba(242, 242, 237, ${p.alpha.toFixed(2)})`;
+      ctx.fillRect(px, py, p.size, p.size);
+    }
+    ctx.restore();
+
+    // Fine horizon & diagonal telemetry axes
+    ctx.save();
+    ctx.strokeStyle = "rgba(40, 43, 48, 0.45)";
     ctx.lineWidth = 1;
 
     ctx.beginPath();
-    ctx.moveTo(cx, 36);
-    ctx.lineTo(cx, h - 36);
+    ctx.moveTo(24, cy);
+    ctx.lineTo(w - 24, cy);
     ctx.stroke();
 
-    ctx.setLineDash([4, 8]);
     ctx.beginPath();
-    ctx.ellipse(
-      cx,
-      cy,
-      Math.min(config.spiralRadius * 1.02, w * 0.44),
-      Math.max(44, config.spiralRadius * 0.2),
-      0,
-      0,
-      Math.PI * 2
-    );
+    ctx.moveTo(cx, 28);
+    ctx.lineTo(cx, h - 28);
     ctx.stroke();
+
+    // Intersecting 3D orbital wireframe rings inspired by spatial design sculptures
+    const ringRadius = Math.min(config.spiralRadius * 0.88, Math.min(w, h) * 0.42);
+    const ringTilts = [
+      { rx: ringRadius, ry: ringRadius * 0.36, rot: -0.26 + orbitX * 0.08, dash: [3, 6], alpha: 0.42 },
+      { rx: ringRadius * 0.86, ry: ringRadius * 0.58, rot: 0.44 - orbitY * 0.08, dash: [], alpha: 0.26 },
+      { rx: ringRadius * 0.64, ry: ringRadius * 0.64, rot: 0, dash: [2, 8], alpha: 0.22 },
+    ];
+
+    for (const ring of ringTilts) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(242, 242, 237, ${ring.alpha})`;
+      ctx.setLineDash(ring.dash);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, ring.rx, ring.ry, ring.rot, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Small orbital reticles on left and right margins
+    const drawReticle = (rx: number, ry: number) => {
+      ctx.strokeStyle = "rgba(161, 164, 170, 0.4)";
+      ctx.beginPath();
+      ctx.arc(rx, ry, 6, 0, Math.PI * 2);
+      ctx.stroke();
+    };
+    if (w >= 540) {
+      drawReticle(24, cy);
+      drawReticle(w - 24, cy);
+    }
+
     ctx.restore();
   }
 
@@ -89,60 +173,98 @@ export class SpiralRenderer {
     const entry = imageLoader.get(card.item.src);
     const img = entry.status === "loaded" ? entry.image : null;
 
-    // 1. REEL FLUX Motion Smear (behind card)
+    // 1. REEL FLUX Motion Smear (world-space trailing passes)
     this.edgeEffects.renderMotionSmear(ctx, card, img, velocity, config);
 
-    const x = card.screenX - card.width * 0.5;
-    const y = card.screenY - card.height * 0.5;
+    const halfW = card.width * 0.5;
+    const halfH = card.height * 0.5;
 
     ctx.save();
+    ctx.translate(card.screenX, card.screenY);
+    ctx.rotate(card.rotation);
     ctx.globalAlpha = card.opacity;
+
+    // Subtle layered 3D slab shadow/bevel depth for front-facing visual objects
+    if (card.isFront) {
+      const slabOffsetX = -card.edgeSide * Math.max(2, 5 * card.scale);
+      const slabOffsetY = Math.max(3, 7 * card.scale);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+      ctx.fillRect(-halfW + slabOffsetX, -halfH + slabOffsetY, card.width, card.height);
+    }
 
     // Surface base
     ctx.fillStyle = config.accentColors.surface;
-    ctx.fillRect(x, y, card.width, card.height);
+    ctx.fillRect(-halfW, -halfH, card.width, card.height);
 
-    // Draw image (cover crop) or editorial fallback when loading/error
+    // Draw image (cover crop) or editorial fallback
     if (img) {
-      this.drawCoverImage(ctx, img, x, y, card.width, card.height);
+      this.drawCoverImage(ctx, img, -halfW, -halfH, card.width, card.height);
     } else {
-      this.drawFallbackCard(ctx, x, y, card, entry.status === "error", config);
+      this.drawFallbackCard(ctx, -halfW, -halfH, card, entry.status === "error", config);
     }
 
-    // Subtle dark tonal veil on far-facing cards so front cards command focus
+    // Subtle dark tonal veil on far-facing objects so front objects command attention
     if (!card.isFront) {
-      ctx.fillStyle = `rgba(9, 10, 12, ${(0.52 * (1 - (card.depth + 1) * 0.5)).toFixed(3)})`;
-      ctx.fillRect(x, y, card.width, card.height);
+      ctx.fillStyle = `rgba(9, 10, 12, ${(0.54 * (1 - (card.depth + 1) * 0.5)).toFixed(3)})`;
+      ctx.fillRect(-halfW, -halfH, card.width, card.height);
     }
 
-    // Crisp editorial border (lime accent on focused front card)
-    ctx.strokeStyle = card.isFocused
+    // Crisp editorial border (lime accent on focused or hovered object)
+    const isHighlighted = card.isFocused || card.isHovered;
+    ctx.strokeStyle = isHighlighted
       ? config.accentColors.primary
       : card.isFront
-        ? "rgba(242, 242, 237, 0.24)"
+        ? "rgba(242, 242, 237, 0.28)"
         : config.accentColors.border;
-    ctx.lineWidth = card.isFocused ? 1.5 : 1;
-    ctx.strokeRect(x, y, card.width, card.height);
+    ctx.lineWidth = isHighlighted ? 1.6 : 1;
+    ctx.strokeRect(-halfW, -halfH, card.width, card.height);
 
-    // Subtle bottom metadata strip on front-facing cards
-    if (card.isFront && card.width > 95) {
-      const stripH = Math.min(34, card.height * 0.22);
-      const grad = ctx.createLinearGradient(x, y + card.height - stripH * 1.4, x, y + card.height);
+    // Corner focus brackets on focused/hovered object
+    if (isHighlighted && card.width > 90) {
+      const b = Math.min(14, card.width * 0.08);
+      const pad = 6;
+      ctx.strokeStyle = config.accentColors.primary;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      // Top-left
+      ctx.moveTo(-halfW - pad, -halfH - pad + b);
+      ctx.lineTo(-halfW - pad, -halfH - pad);
+      ctx.lineTo(-halfW - pad + b, -halfH - pad);
+      // Top-right
+      ctx.moveTo(halfW + pad - b, -halfH - pad);
+      ctx.lineTo(halfW + pad, -halfH - pad);
+      ctx.lineTo(halfW + pad, -halfH - pad + b);
+      // Bottom-left
+      ctx.moveTo(-halfW - pad, halfH + pad - b);
+      ctx.lineTo(-halfW - pad, halfH + pad);
+      ctx.lineTo(-halfW - pad + b, halfH + pad);
+      // Bottom-right
+      ctx.moveTo(halfW + pad - b, halfH + pad);
+      ctx.lineTo(halfW + pad, halfH + pad);
+      ctx.lineTo(halfW + pad, halfH + pad - b);
+      ctx.stroke();
+    }
+
+    // Bottom metadata strip on front-facing objects
+    if (card.isFront && card.width > 100) {
+      const stripH = Math.min(38, card.height * 0.25);
+      const grad = ctx.createLinearGradient(0, halfH - stripH * 1.5, 0, halfH);
       grad.addColorStop(0, "rgba(9, 10, 12, 0)");
-      grad.addColorStop(1, "rgba(9, 10, 12, 0.88)");
+      grad.addColorStop(1, "rgba(9, 10, 12, 0.92)");
       ctx.fillStyle = grad;
-      ctx.fillRect(x, y + card.height - stripH * 1.4, card.width, stripH * 1.4);
+      ctx.fillRect(-halfW, halfH - stripH * 1.5, card.width, stripH * 1.5);
 
       const fontSize = Math.max(9, Math.min(11, Math.round(10 * card.scale)));
       ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx.fillStyle = card.isFocused
+      ctx.fillStyle = isHighlighted
         ? config.accentColors.primary
         : config.accentColors.textPrimary;
       ctx.textBaseline = "bottom";
+      ctx.textAlign = "left";
       ctx.fillText(
         `${String(card.index + 1).padStart(2, "0")} · ${card.item.title.toUpperCase()}`,
-        x + 10,
-        y + card.height - 8,
+        -halfW + 10,
+        halfH - 8,
         Math.max(20, card.width - 20)
       );
     }
@@ -196,7 +318,6 @@ export class SpiralRenderer {
     ctx.fillStyle = "#12151A";
     ctx.fillRect(x, y, card.width, card.height);
 
-    // Minimal diagonal grid line
     ctx.strokeStyle = config.accentColors.border;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -209,7 +330,7 @@ export class SpiralRenderer {
       ctx.font = "500 10px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textBaseline = "middle";
       ctx.fillText(
-        isError ? "ASSET FALLBACK" : "LOADING FRAME",
+        isError ? "ASSET FALLBACK" : "LOADING OBJECT",
         x + 12,
         y + card.height * 0.5,
         Math.max(20, card.width - 24)
@@ -232,12 +353,10 @@ export class SpiralRenderer {
     ctx.font = "500 10px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.fillStyle = "rgba(161, 164, 170, 0.78)";
 
-    // Top-left
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
     ctx.fillText(config.cornerLabels.topLeft, padX, padY);
 
-    // Top-right
     ctx.textAlign = "right";
     ctx.fillText(
       `${config.cornerLabels.topRight} · ${String(activeIndex + 1).padStart(2, "0")}/${String(totalItems).padStart(2, "0")}`,
@@ -245,7 +364,6 @@ export class SpiralRenderer {
       padY
     );
 
-    // Bottom labels (hide on very narrow screens to avoid clutter)
     if (w >= 520) {
       ctx.textBaseline = "bottom";
       ctx.textAlign = "left";
@@ -260,17 +378,25 @@ export class SpiralRenderer {
   }
 
   hitTest(cards: ProjectedCard[], x: number, y: number): ProjectedCard | null {
-    // Check front-to-back
     for (let i = cards.length - 1; i >= 0; i--) {
       const card = cards[i];
       if (!card.isFront) continue;
+
+      // Transform pointer into card's rotated local coordinates
+      const dx = x - card.screenX;
+      const dy = y - card.screenY;
+      const cosR = Math.cos(-card.rotation);
+      const sinR = Math.sin(-card.rotation);
+      const localX = dx * cosR - dy * sinR;
+      const localY = dx * sinR + dy * cosR;
+
       const halfW = card.width * 0.5;
       const halfH = card.height * 0.5;
       if (
-        x >= card.screenX - halfW &&
-        x <= card.screenX + halfW &&
-        y >= card.screenY - halfH &&
-        y <= card.screenY + halfH
+        localX >= -halfW &&
+        localX <= halfW &&
+        localY >= -halfH &&
+        localY <= halfH
       ) {
         return card;
       }

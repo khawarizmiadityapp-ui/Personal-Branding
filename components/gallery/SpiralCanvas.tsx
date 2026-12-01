@@ -48,7 +48,7 @@ export const SpiralCanvas = forwardRef<SpiralCanvasHandle, SpiralCanvasProps>(
   ) {
     const containerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const [isDraggingUI, setIsDraggingUI] = useState(false);
+    const [cursorMode, setCursorMode] = useState<"grab" | "grabbing" | "pointer">("grab");
 
     // Mutable engine refs (zero per-frame React re-renders)
     const motionRef = useRef<MotionController | null>(null);
@@ -56,11 +56,12 @@ export const SpiralCanvas = forwardRef<SpiralCanvasHandle, SpiralCanvasProps>(
     const rendererRef = useRef(new SpiralRenderer());
     const imageLoaderRef = useRef<ImageLoader | null>(null);
     const projectedCardsRef = useRef<ProjectedCard[]>([]);
+    const hoveredIndexRef = useRef<number | null>(null);
+    const isDraggingRef = useRef<boolean>(false);
     const lastActiveIndexRef = useRef<number>(-1);
     const isVisibleRef = useRef<boolean>(true);
     const sizeRef = useRef({ width: 960, height: 580, dpr: 1 });
 
-    // Keep latest callbacks in refs so rAF loop never restarts unnecessarily
     const callbacksRef = useRef({
       onActiveIndexChange,
       onCardActivate,
@@ -109,7 +110,6 @@ export const SpiralCanvas = forwardRef<SpiralCanvasHandle, SpiralCanvasProps>(
         motionRef.current?.focusIndex(index, itemsRef.current.length),
     }));
 
-    // Sync discrete controls without resetting engine
     useEffect(() => {
       motionRef.current?.setAutoplay(isPlaying);
     }, [isPlaying]);
@@ -122,7 +122,6 @@ export const SpiralCanvas = forwardRef<SpiralCanvasHandle, SpiralCanvasProps>(
       motionRef.current?.setReducedMotion(reducedMotion);
     }, [reducedMotion]);
 
-    // Preload images whenever items change
     useEffect(() => {
       imageLoaderRef.current?.preload(items);
     }, [items]);
@@ -169,10 +168,49 @@ export const SpiralCanvas = forwardRef<SpiralCanvasHandle, SpiralCanvasProps>(
         },
       });
 
-      const handlePointerCursorDown = () => setIsDraggingUI(true);
-      const handlePointerCursorUp = () => setIsDraggingUI(false);
-      canvas.addEventListener("pointerdown", handlePointerCursorDown);
-      window.addEventListener("pointerup", handlePointerCursorUp);
+      const handlePointerDown = () => {
+        isDraggingRef.current = true;
+        setCursorMode("grabbing");
+      };
+
+      const handlePointerUp = () => {
+        isDraggingRef.current = false;
+        setCursorMode(hoveredIndexRef.current !== null ? "pointer" : "grab");
+      };
+
+      const handlePointerMove = (event: PointerEvent) => {
+        if (event.pointerType === "touch") return;
+        const rect = canvas.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+
+        // Drive smooth 3D orbital camera parallax
+        const nx = (x / Math.max(1, rect.width)) * 2 - 1;
+        const ny = (y / Math.max(1, rect.height)) * 2 - 1;
+        motion.setPointerNormalized(nx, ny);
+
+        if (!isDraggingRef.current) {
+          const hit = rendererRef.current.hitTest(projectedCardsRef.current, x, y);
+          const nextHover = hit ? hit.index : null;
+          if (nextHover !== hoveredIndexRef.current) {
+            hoveredIndexRef.current = nextHover;
+            setCursorMode(nextHover !== null ? "pointer" : "grab");
+          }
+        }
+      };
+
+      const handlePointerLeave = () => {
+        motion.clearPointer();
+        hoveredIndexRef.current = null;
+        if (!isDraggingRef.current) {
+          setCursorMode("grab");
+        }
+      };
+
+      canvas.addEventListener("pointerdown", handlePointerDown);
+      canvas.addEventListener("pointermove", handlePointerMove);
+      canvas.addEventListener("pointerleave", handlePointerLeave);
+      window.addEventListener("pointerup", handlePointerUp);
 
       const resizeCanvas = () => {
         const rect = container.getBoundingClientRect();
@@ -229,7 +267,7 @@ export const SpiralCanvas = forwardRef<SpiralCanvasHandle, SpiralCanvasProps>(
         );
 
         motion.setSpacing(responsiveConfig.imageSpacing);
-        const { phase, velocity } = motion.update(dt);
+        const { phase, velocity, orbitX, orbitY } = motion.update(dt);
 
         const { cards, activeIndex } = geometryRef.current.projectItems(
           itemsRef.current,
@@ -237,7 +275,10 @@ export const SpiralCanvas = forwardRef<SpiralCanvasHandle, SpiralCanvasProps>(
           now * 0.001,
           width,
           height,
-          responsiveConfig
+          responsiveConfig,
+          orbitX,
+          orbitY,
+          hoveredIndexRef.current
         );
 
         projectedCardsRef.current = cards;
@@ -251,7 +292,9 @@ export const SpiralCanvas = forwardRef<SpiralCanvasHandle, SpiralCanvasProps>(
           responsiveConfig,
           loader,
           activeIndex,
-          itemsRef.current.length
+          itemsRef.current.length,
+          orbitX,
+          orbitY
         );
 
         if (activeIndex !== lastActiveIndexRef.current) {
@@ -267,8 +310,10 @@ export const SpiralCanvas = forwardRef<SpiralCanvasHandle, SpiralCanvasProps>(
         resizeObserver.disconnect();
         intersectionObserver.disconnect();
         document.removeEventListener("visibilitychange", handleVisibilityChange);
-        canvas.removeEventListener("pointerdown", handlePointerCursorDown);
-        window.removeEventListener("pointerup", handlePointerCursorUp);
+        canvas.removeEventListener("pointerdown", handlePointerDown);
+        canvas.removeEventListener("pointermove", handlePointerMove);
+        canvas.removeEventListener("pointerleave", handlePointerLeave);
+        window.removeEventListener("pointerup", handlePointerUp);
         interaction.dispose();
         loader.dispose();
       };
@@ -276,20 +321,25 @@ export const SpiralCanvas = forwardRef<SpiralCanvasHandle, SpiralCanvasProps>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    const cursorClass =
+      cursorMode === "grabbing"
+        ? "cursor-grabbing"
+        : cursorMode === "pointer"
+          ? "cursor-pointer"
+          : "cursor-grab";
+
     return (
       <div
         ref={containerRef}
-        className="relative h-[460px] w-full overflow-hidden border border-border-subtle bg-bg-primary sm:h-[540px] lg:h-[640px]"
+        className="relative h-[480px] w-full overflow-hidden border border-border-subtle bg-bg-primary sm:h-[580px] lg:h-[680px]"
       >
         <canvas
           ref={canvasRef}
           tabIndex={0}
           role="region"
           aria-roledescription="interactive 3D spiral gallery"
-          aria-label="Selected Works 3D Spiral Gallery. Use left and right arrow keys to navigate frames, space to pause or resume, and enter to open the active project."
-          className={`block h-full w-full touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset ${
-            isDraggingUI ? "cursor-grabbing" : "cursor-grab"
-          }`}
+          aria-label="Selected Works 3D Spiral Reel. Drag to rotate, move pointer to orbit, click a project object to focus or open, use arrow keys to step frames, space to pause or resume."
+          className={`block h-full w-full touch-pan-y select-none outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset ${cursorClass}`}
         />
       </div>
     );

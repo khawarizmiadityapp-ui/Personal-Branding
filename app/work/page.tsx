@@ -6,7 +6,7 @@ import { ContactSection } from "@/components/sections/ContactSection";
 export const metadata: Metadata = {
   title: "Selected Works",
   description:
-    "Interactive 3D Spiral Gallery and project archive spanning web, mobile, game, and creative development.",
+    "Interactive 3D Spiral Gallery and project archive spanning web, mobile, and game development.",
 };
 
 export default function WorkPage() {
@@ -18,7 +18,7 @@ export default function WorkPage() {
             <span className="mono-label text-accent">PORTFOLIO</span>
             <span className="h-px w-8 bg-border-subtle" aria-hidden="true" />
             <span className="mono-label text-text-secondary">
-              WEB · MOBILE · GAME · CREATIVE
+              WEB · MOBILE · GAME DEVELOPMENT
             </span>
           </div>
           <h1 className="display-hero text-text-primary">SELECTED WORKS.</h1>
