@@ -4,102 +4,103 @@ export const profile: ProfileData = {
   name: "Khawarizmi Aditya Pratama Putra",
   shortName: "Khawarizmi Aditya",
   initials: "KAPP",
-  role: "Software Developer | Web & Mobile Application Developer",
+  role: "Software Developer | Web, Mobile & Game Application Developer",
   heroHeadline: "CREATING DIGITAL EXPERIENCES.",
   heroSubheadline:
-    "Software Developer focused on building meaningful digital products through code, creativity, and technology.",
-  location: "Indonesia (Update in data/profile.ts)",
+    "Software Developer building Laravel web systems, Kotlin & Jetpack Compose Android apps, REST API integrations, and Unity 6 game prototypes.",
+  location: "Ciamis, Indonesia",
   availability: "Open to collaboration & software engineering opportunities",
   portrait: {
-    src: "/images/profile/my foto gw2.jpeg",
+    src: "/images/profile/developer-portrait.png",
     alt: "Portrait of Khawarizmi Aditya Pratama Putra",
-    caption: "KHAWARIZMI ADITYA PRATAMA PUTRA // DEVELOPER PORTRAIT",
+    caption: "KHAWARIZMI ADITYA PRATAMA PUTRA // PPLG SMKN 1 CIAMIS",
   },
   about: {
     eyebrow: "02 // ABOUT ME",
-    lead: "Engineering interfaces and applications where precision meets expressive digital craft.",
+    lead: "Engineering web systems, Android applications, and interactive software with structured data and responsive craft.",
     paragraphs: [
-      "I am Khawarizmi Aditya Pratama Putra, a Software Developer working across web and mobile application development. My work centers on translating ideas into reliable, structured, and visually intentional digital products.",
-      "I approach software development with curiosity and discipline—breaking complex problems into clear, maintainable systems while paying close attention to interaction quality, readability, and performance.",
-      "This biography is centralized in data/profile.ts so personal background, academic details, and focus areas can be updated anytime without touching component code.",
+      "I am Khawarizmi Aditya Pratama Putra, a Software Engineering & Game Development (PPLG) student at SMKN 1 Ciamis with hands-on experience building Laravel web applications, Kotlin & Jetpack Compose Android apps, REST API integrations, and Unity 6 game prototypes.",
+      "Across eight end-to-end projects—spanning hotel laundry operations, ERP dashboards, train ticketing ecosystems, QR cafe self-ordering, music streaming, local DNS VPN filtering, and formula racing—I focus on real functionality, clean data structure, responsive interfaces, and systematic problem-solving.",
+      "My workflow covers the full software lifecycle: requirements planning (BRD), database design (ERD), modular architecture, implementation, testing, and debugging.",
     ],
     education: {
       label: "Educational Background",
-      value: "Software & Computing Studies — Editable Entry",
-      note: "Replace with your verified institution, program, and graduation timeline in data/profile.ts.",
+      value: "SMKN 1 Ciamis — PPLG",
+      note: "Pengembangan Perangkat Lunak dan Gim (Software & Game Development) · NIS 242510628.",
     },
     focusAreas: [
-      "Web Application Engineering",
-      "Mobile Application Development",
-      "Interactive Frontend Systems",
-      "Clean Architecture & Problem Solving",
+      "Web Development (Laravel & REST API)",
+      "Mobile Development (Kotlin & Jetpack Compose)",
+      "UI/UX Design & Responsive Interfaces",
+      "API Integration & Database Design",
+      "Game Development (Unity 6 & C#)",
     ],
     traits: [
       {
-        label: "Curiosity-Driven",
+        label: "End-to-End Engineering",
         description:
-          "Continuously exploring modern web, mobile, and creative engineering patterns to sharpen technical judgment.",
+          "Experienced from BRD & ERD planning through fullstack implementation, API integration, testing, and debugging.",
       },
       {
-        label: "Structured Problem Solving",
+        label: "Structured Architecture",
         description:
-          "Decomposing requirements into clean, modular components with clear boundaries and predictable behavior.",
+          "Applying Clean Architecture, MVVM, service layers, and role-based modular design so systems remain maintainable.",
       },
       {
-        label: "Detail-Oriented Execution",
+        label: "Responsive & Intentional UI",
         description:
-          "Treating typography, responsiveness, accessibility, and code hygiene as integral parts of the product.",
+          "Balancing visual polish—from executive dashboards to Glassroom UI—with clarity, usability, and performance.",
       },
     ],
   },
   philosophy: {
     headline: "CRAFTED WITH PRECISION. BUILT TO ENDURE.",
     subheadline:
-      "Guiding principles that shape how I write code, design interfaces, and approach every engineering challenge.",
+      "Principles shaped through building real web, mobile, network, and game engineering projects from scratch.",
     pillars: [
       {
         index: "01",
         title: "Continuous Learning",
         statement:
-          "Technology evolves quickly; staying sharp means studying fundamentals deeply while adapting thoughtfully to new tools.",
+          "Expanding across Laravel, Kotlin, local VPN networking, and Unity 6—continuously sharpening architecture, security, and performance.",
       },
       {
         index: "02",
-        title: "Problem Solving",
+        title: "Systematic Problem Solving",
         statement:
-          "Great software begins with understanding the real problem clearly before writing a single line of implementation.",
+          "Translating real operational needs into structured BRDs, ERDs, and clean implementations before writing production code.",
       },
       {
         index: "03",
         title: "Attention to Detail",
         statement:
-          "Spacing, state transitions, edge cases, and error handling separate forgettable templates from memorable products.",
+          "Data consistency, authentication flows, responsive breakpoints, and edge-case handling define dependable software.",
       },
       {
         index: "04",
-        title: "Responsibility",
+        title: "Maintainable Architecture",
         statement:
-          "Owning code quality, accessibility, and maintainability ensures what ships today stays dependable tomorrow.",
+          "Separating UI, domain logic, API services, and storage layers so every project stays readable and scalable for other developers.",
       },
       {
         index: "05",
         title: "Useful Digital Experiences",
         statement:
-          "Visual craft exists to serve clarity and utility—never to obscure content or frustrate the person using it.",
+          "Visual craft exists to make complex workflows—POS, ERP, ticketing, and DNS filtering—fast and intuitive to use.",
       },
       {
         index: "06",
         title: "Creativity Through Technology",
         statement:
-          "Code is both an engineering discipline and a creative medium capable of expressive, tactile interactions.",
+          "Combining engineering rigor with creative interfaces like Glassroom UI, Canvas 2D reels, and 3D racing telemetry.",
       },
     ],
   },
   contact: {
     heading: "LET'S BUILD SOMETHING MEANINGFUL.",
     invitation:
-      "Available for web and mobile development projects, creative technical collaborations, and software engineering conversations. Update your verified email and social URLs in data/profile.ts.",
-    emailPlaceholder: "your.email@example.com (update in data/profile.ts)",
+      "Available for web and mobile development projects, API integration, creative technical collaborations, and software engineering opportunities.",
+    emailPlaceholder: "khawarizmiadityapp@gmail.com",
     socials: [
       {
         label: "GitHub",
@@ -108,15 +109,21 @@ export const profile: ProfileData = {
         placeholder: "github.com/khawarizmiadityapp-ui",
       },
       {
-        label: "LinkedIn",
-        handle: "Add your LinkedIn profile URL",
-        placeholder: "linkedin.com/in/your-profile",
-      },
-      {
         label: "Instagram",
         handle: "@rizmidicaprio_",
         href: "https://www.instagram.com/rizmidicaprio_/",
         placeholder: "instagram.com/rizmidicaprio_",
+      },
+      {
+        label: "WhatsApp",
+        handle: "+62 857-9812-5862",
+        href: "https://wa.me/6285798125862",
+        placeholder: "+62 857-9812-5862",
+      },
+      {
+        label: "LinkedIn",
+        handle: "Add your LinkedIn profile URL",
+        placeholder: "linkedin.com/in/your-profile",
       },
     ],
   },

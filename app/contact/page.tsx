@@ -35,14 +35,15 @@ export default function ContactPage() {
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 <span>Direct Email</span>
               </div>
-              <p className="font-display text-2xl font-bold tracking-tight text-text-primary break-all md:text-3xl">
+              <a
+                href={`mailto:${profile.contact.emailPlaceholder}`}
+                className="inline-block font-display text-2xl font-bold tracking-tight text-text-primary break-all transition-colors hover:text-accent md:text-3xl"
+              >
                 {profile.contact.emailPlaceholder}
-              </p>
+              </a>
               <p className="text-sm leading-relaxed text-text-secondary">
-                No backend or form endpoint is introduced in this initial version. Update
-                your verified email address in{" "}
-                <code className="font-mono text-xs text-text-primary">data/profile.ts</code>{" "}
-                to enable direct mailto contact.
+                Reach out directly via email or WhatsApp for web, mobile, API integration,
+                or creative development collaborations.
               </p>
             </div>
 

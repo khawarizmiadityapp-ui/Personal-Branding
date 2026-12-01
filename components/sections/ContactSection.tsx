@@ -47,9 +47,12 @@ export function ContactSection({ showContactPageLink = true }: ContactSectionPro
                   <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Direct Email</span>
                 </div>
-                <p className="mt-2 font-mono text-sm text-text-primary break-all">
+                <a
+                  href={`mailto:${profile.contact.emailPlaceholder}`}
+                  className="mt-2 inline-block font-mono text-sm text-text-primary break-all transition-colors hover:text-accent"
+                >
                   {profile.contact.emailPlaceholder}
-                </p>
+                </a>
               </div>
 
               <div className="divide-y divide-border-subtle border border-border-subtle bg-bg-primary">

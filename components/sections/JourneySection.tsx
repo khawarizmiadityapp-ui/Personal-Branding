@@ -15,7 +15,7 @@ export function JourneySection() {
             index="06"
             eyebrow="My Journey"
             title="TIMELINE & MILESTONES"
-            description="An editable timeline covering education, development practice, internship experience, and personal projects."
+            description="Education, fullstack web engineering, native Android development, and Unity 6 game prototyping milestones."
           />
         </Reveal>
 

@@ -37,7 +37,7 @@ export function ProjectArchiveSection({
             index={sectionIndex}
             eyebrow="Project Archive"
             title="BUILT & EXPLORED"
-            description="Starter archive of projects across web, mobile, game, and creative development. Click any entry to inspect its structured case study."
+            description="Eight documented projects across web applications, native Android apps, network filtering, and Unity 6 game development. Click any entry to inspect its case study."
           />
         </Reveal>
 

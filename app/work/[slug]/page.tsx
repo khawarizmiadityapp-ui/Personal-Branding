@@ -152,12 +152,11 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             </div>
 
             <div className="border border-border-subtle bg-bg-primary p-6 space-y-3">
-              <p className="mono-label text-text-secondary">Record Status</p>
+              <p className="mono-label text-text-secondary">Documentation</p>
               <p className="text-sm leading-relaxed text-text-secondary">
-                This page is generated dynamically from{" "}
-                <code className="font-mono text-xs text-text-primary">data/projects.ts</code>.
-                Replace placeholder text, screenshots, and optional repository/demo links as
-                your verified case study details are finalized.
+                Documented as part of the PPLG SMKN 1 Ciamis Final Project Portfolio
+                (2026). Inspect the linked GitHub repository for source architecture and
+                implementation notes.
               </p>
             </div>
           </Reveal>
