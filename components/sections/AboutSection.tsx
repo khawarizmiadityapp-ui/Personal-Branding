@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/animations/Reveal";
+import { Parallax } from "@/components/animations/Parallax";
 import { LinkButton } from "@/components/ui/Button";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Tag } from "@/components/ui/Tag";
@@ -73,7 +74,7 @@ export function AboutSection({ showFullLink = true }: AboutSectionProps) {
           {/* Right column: editorial image + characteristics */}
           <Reveal className="lg:col-span-5 space-y-6" delay={0.08}>
             <div className="relative overflow-hidden border border-border-subtle bg-bg-secondary">
-              <div className="relative aspect-[4/3] w-full">
+              <Parallax offset={-32} scale={1.08} className="relative aspect-[4/3] w-full overflow-hidden">
                 <Image
                   src={profile.portrait.src}
                   alt={profile.portrait.alt}
@@ -81,7 +82,7 @@ export function AboutSection({ showFullLink = true }: AboutSectionProps) {
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className="object-cover object-top"
                 />
-              </div>
+              </Parallax>
               <div className="border-t border-border-subtle px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-text-secondary">
                 {profile.portrait.caption}
               </div>

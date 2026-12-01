@@ -1,4 +1,5 @@
 import { Reveal } from "@/components/animations/Reveal";
+import { Parallax } from "@/components/animations/Parallax";
 import { profile } from "@/data/profile";
 
 export function PhilosophySection() {
@@ -15,9 +16,11 @@ export function PhilosophySection() {
             <span className="mono-label text-text-secondary">Personal Philosophy</span>
           </div>
 
-          <h2 className="display-hero max-w-5xl text-text-primary">
-            {profile.philosophy.headline}
-          </h2>
+          <Parallax offset={-26}>
+            <h2 className="display-hero max-w-5xl text-text-primary">
+              {profile.philosophy.headline}
+            </h2>
+          </Parallax>
 
           <p className="max-w-2xl text-base leading-relaxed text-text-secondary md:text-lg">
             {profile.philosophy.subheadline}
