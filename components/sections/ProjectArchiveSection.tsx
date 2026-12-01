@@ -1,16 +1,20 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Code2, ExternalLink } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { Reveal } from "@/components/animations/Reveal";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Code2, ExternalLink } from "lucide-react";
+import { motion } from "motion/react";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Tag } from "@/components/ui/Tag";
 import { PROJECT_CATEGORIES, projects } from "@/data/projects";
 import { cn } from "@/lib/utils";
 import type { ProjectCategory } from "@/types/portfolio";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface ProjectArchiveSectionProps {
   sectionIndex?: string;
@@ -21,165 +25,291 @@ export function ProjectArchiveSection({
 }: ProjectArchiveSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<"All" | ProjectCategory>("All");
 
+  const sectionRef = useRef<HTMLElement>(null);
+  const pinContainerRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+
   const filteredProjects = useMemo(() => {
     if (selectedCategory === "All") return projects;
     return projects.filter((project) => project.category === selectedCategory);
   }, [selectedCategory]);
 
+  useGSAP(
+    () => {
+      const pinEl = pinContainerRef.current;
+      const viewportEl = viewportRef.current;
+      const trackEl = trackRef.current;
+      if (!pinEl || !viewportEl || !trackEl) return;
+
+      // Reset track transform & progress bar whenever category changes
+      gsap.set(trackEl, { x: 0 });
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = "scaleX(0)";
+      }
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+        const getScrollDistance = () =>
+          Math.max(0, trackEl.scrollWidth - viewportEl.clientWidth);
+
+        const distance = getScrollDistance();
+        if (distance <= 24) {
+          if (progressBarRef.current) {
+            progressBarRef.current.style.transform = "scaleX(1)";
+          }
+          return;
+        }
+
+        gsap.to(trackEl, {
+          x: () => -getScrollDistance(),
+          ease: "none",
+          scrollTrigger: {
+            trigger: pinEl,
+            pin: true,
+            scrub: 0.75,
+            start: "top top",
+            end: () => `+=${Math.max(200, getScrollDistance())}`,
+            invalidateOnRefresh: true,
+            anticipatePin: 1,
+            onUpdate: (self) => {
+              if (progressBarRef.current) {
+                progressBarRef.current.style.transform = `scaleX(${self.progress.toFixed(4)})`;
+              }
+            },
+          },
+        });
+      });
+
+      ScrollTrigger.refresh();
+
+      return () => {
+        mm.revert();
+      };
+    },
+    { scope: sectionRef, dependencies: [selectedCategory] }
+  );
+
+  const handleManualScroll = (direction: -1 | 1) => {
+    const viewportEl = viewportRef.current;
+    if (!viewportEl) return;
+
+    // On desktop when pinned, scroll window vertically so ScrollTrigger advances smoothly;
+    // on mobile/tablet, scroll the horizontal container directly.
+    if (window.innerWidth >= 1024) {
+      window.scrollBy({
+        top: direction * 460,
+        behavior: "smooth",
+      });
+    } else {
+      viewportEl.scrollBy({
+        left: direction * Math.min(viewportEl.clientWidth * 0.85, 420),
+        behavior: "smooth",
+      });
+    }
+  };
+
   return (
     <section
       id="works"
-      className="border-b border-border-subtle bg-bg-primary py-24 md:py-32"
+      ref={sectionRef}
+      className="border-b border-border-subtle bg-bg-primary"
     >
-      <div className="editorial-container space-y-12">
-        <Reveal>
+      <div
+        ref={pinContainerRef}
+        className="flex min-h-svh flex-col justify-between py-16 lg:min-h-svh lg:overflow-x-hidden lg:pt-20 lg:pb-6"
+      >
+        {/* Header + Category Filter Bar */}
+        <div className="editorial-container space-y-4">
           <SectionHeader
             index={sectionIndex}
-            eyebrow="Project Archive"
+            eyebrow="Project Archive · Horizontal Reel"
             title="BUILT & EXPLORED"
-            description="Eight documented projects across web applications, native Android apps, network filtering, and Unity 6 game development. Click any entry to inspect its case study."
+            description="Scroll down to glide horizontally through all documented projects across web, mobile, and game development."
+            className="pb-5 md:pb-5"
           />
-        </Reveal>
 
-        {/* Category Filter Bar with Motion shared-layout pill */}
-        <div
-          role="tablist"
-          aria-label="Filter projects by category"
-          className="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-6"
-        >
-          {PROJECT_CATEGORIES.map((category) => {
-            const active = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => setSelectedCategory(category)}
-                className={cn(
-                  "relative border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-200 cursor-pointer",
-                  active
-                    ? "border-accent text-accent-ink font-semibold"
-                    : "border-border-subtle bg-bg-secondary text-text-secondary hover:border-text-primary hover:text-text-primary"
-                )}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="archive-category-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 bg-accent"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative z-10">{category}</span>
-              </button>
-            );
-          })}
-          <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary">
-            {String(filteredProjects.length).padStart(2, "0")} Entries
-          </span>
+          <div
+            role="tablist"
+            aria-label="Filter projects by category"
+            className="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-3"
+          >
+            {PROJECT_CATEGORIES.map((category) => {
+              const active = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => setSelectedCategory(category)}
+                  className={cn(
+                    "relative border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-200 cursor-pointer",
+                    active
+                      ? "border-accent text-accent-ink font-semibold"
+                      : "border-border-subtle bg-bg-secondary text-text-secondary hover:border-text-primary hover:text-text-primary"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="archive-category-pill"
+                      transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0 bg-accent"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{category}</span>
+                </button>
+              );
+            })}
+
+            <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary">
+              {String(filteredProjects.length).padStart(2, "0")} Entries
+            </span>
+          </div>
         </div>
 
-        {/* Editorial Project Grid with Motion transitions */}
-        <motion.div layout className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project, idx) => (
-              <motion.article
-                key={project.slug}
-                layout
-                initial={{ opacity: 0, y: 18 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -4 }}
-                className="group flex flex-col border border-border-subtle bg-bg-secondary transition-colors duration-300 hover:border-accent/80"
-              >
-                <Link
-                  href={`/work/${project.slug}`}
-                  className="relative block aspect-[16/10] w-full overflow-hidden border-b border-border-subtle bg-surface"
+        {/* Horizontal Project Track */}
+        <div className="my-auto py-4">
+          <div
+            ref={viewportRef}
+            className="overflow-x-auto lg:overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            <div
+              ref={trackRef}
+              className="flex w-max flex-nowrap items-stretch gap-5 px-[clamp(1.25rem,4vw,3.5rem)] lg:gap-7 will-change-transform"
+            >
+              {filteredProjects.map((project, idx) => (
+                <article
+                  key={project.slug}
+                  className="group flex w-[82vw] max-w-[380px] shrink-0 snap-start flex-col sm:w-[360px] lg:w-[370px] xl:w-[400px]"
                 >
-                  <Image
-                    src={project.thumbnail}
-                    alt={`${project.title} project preview`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                  />
-                  <div className="absolute left-4 top-4 flex items-center gap-2">
-                    <Tag accent={project.featured}>
-                      {String(idx + 1).padStart(2, "0")} · {project.category}
-                    </Tag>
-                  </div>
-                </Link>
+                  <Link
+                    href={`/work/${project.slug}`}
+                    className="relative block aspect-[16/9] w-full overflow-hidden border border-border-subtle bg-surface transition-colors duration-300 group-hover:border-accent/80"
+                  >
+                    <Image
+                      src={project.thumbnail}
+                      alt={`${project.title} project preview`}
+                      fill
+                      sizes="(max-width: 640px) 82vw, 400px"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    />
+                    <div className="absolute left-3 top-3">
+                      <Tag accent={project.featured} className="text-[10px] px-2 py-0.5">
+                        {String(idx + 1).padStart(2, "0")} · {project.category}
+                      </Tag>
+                    </div>
+                  </Link>
 
-                <div className="flex flex-1 flex-col justify-between gap-6 p-6">
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-4">
-                      <Link
-                        href={`/work/${project.slug}`}
-                        className="font-display text-2xl font-bold uppercase tracking-tight text-text-primary transition-colors group-hover:text-accent"
-                      >
-                        {project.title}
-                      </Link>
-                      <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-text-secondary">
-                        {project.year}
-                      </span>
+                  <div className="flex flex-1 flex-col justify-between gap-3 pt-3.5">
+                    <div className="space-y-1.5">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <Link
+                          href={`/work/${project.slug}`}
+                          className="truncate font-display text-base font-semibold tracking-tight text-text-primary transition-colors duration-200 group-hover:text-accent lg:text-lg"
+                        >
+                          {project.title}
+                        </Link>
+                        <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.12em] text-text-secondary">
+                          {project.year}
+                        </span>
+                      </div>
+
+                      <p className="line-clamp-2 text-xs leading-relaxed text-text-secondary lg:text-[13px]">
+                        {project.description}
+                      </p>
                     </div>
 
-                    <p className="text-sm leading-relaxed text-text-secondary">
-                      {project.description}
-                    </p>
-                  </div>
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {project.technologies.map((tech) => (
+                          <Tag key={tech} className="px-2 py-0.5 text-[10px]">
+                            {tech}
+                          </Tag>
+                        ))}
+                      </div>
 
-                  <div className="space-y-5">
-                    <div className="flex flex-wrap gap-2">
-                      {project.technologies.map((tech) => (
-                        <Tag key={tech}>{tech}</Tag>
-                      ))}
-                    </div>
+                      <div className="flex items-center justify-between border-t border-border-subtle/80 pt-2.5">
+                        <Link
+                          href={`/work/${project.slug}`}
+                          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-text-primary transition-colors duration-200 hover:text-accent"
+                        >
+                          <span>View Case Study</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
 
-                    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border-subtle pt-4">
-                      <Link
-                        href={`/work/${project.slug}`}
-                        className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-text-primary transition-colors hover:text-accent"
-                      >
-                        <span>View Case Study</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </Link>
-
-                      <div className="flex items-center gap-4">
-                        {project.github && (
-                          <a
-                            href={project.github}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`${project.title} GitHub repository`}
-                            className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-text-secondary transition-colors hover:text-accent"
-                          >
-                            <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Code</span>
-                          </a>
-                        )}
-                        {project.liveDemo && (
-                          <a
-                            href={project.liveDemo}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`${project.title} live demo`}
-                            className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-text-secondary transition-colors hover:text-accent"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Demo</span>
-                          </a>
-                        )}
+                        <div className="flex items-center gap-4">
+                          {project.github && (
+                            <a
+                              href={project.github}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${project.title} GitHub repository`}
+                              className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-text-secondary transition-colors duration-200 hover:text-accent"
+                            >
+                              <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Code</span>
+                            </a>
+                          )}
+                          {project.liveDemo && (
+                            <a
+                              href={project.liveDemo}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${project.title} live demo`}
+                              className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-text-secondary transition-colors duration-200 hover:text-accent"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>Demo</span>
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              </motion.article>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Horizontal Progress Rail & Controls */}
+        <div className="editorial-container flex items-center justify-between gap-6">
+          <div className="flex flex-1 items-center gap-4">
+            <span className="hidden font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary sm:inline">
+              Scroll Horizontally
+            </span>
+            <div className="relative h-px flex-1 max-w-md bg-border-subtle overflow-hidden">
+              <div
+                ref={progressBarRef}
+                className="h-full w-full origin-left bg-accent will-change-transform"
+                style={{ transform: "scaleX(0)" }}
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleManualScroll(-1)}
+              aria-label="Scroll projects left"
+              className="inline-flex h-9 w-9 items-center justify-center border border-border-subtle bg-bg-secondary text-text-primary transition-colors duration-200 hover:border-accent hover:text-accent cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleManualScroll(1)}
+              aria-label="Scroll projects right"
+              className="inline-flex h-9 w-9 items-center justify-center border border-border-subtle bg-bg-secondary text-text-primary transition-colors duration-200 hover:border-accent hover:text-accent cursor-pointer"
+            >
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );
