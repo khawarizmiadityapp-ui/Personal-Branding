@@ -18,10 +18,10 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center border border-border-subtle bg-bg-secondary font-mono text-xs font-semibold text-accent">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-border-subtle bg-bg-secondary font-mono text-xs font-semibold text-accent">
                 KA
               </span>
-              <span className="font-display text-base font-semibold uppercase tracking-[0.06em] text-text-primary">
+              <span className="font-display text-sm font-semibold uppercase tracking-[0.06em] text-text-primary sm:text-base">
                 {profile.name}
               </span>
             </div>

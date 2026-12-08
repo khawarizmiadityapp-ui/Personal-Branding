@@ -31,9 +31,9 @@ export function SectionHeader({
       )}
     >
       <div className={cn(align === "split" ? "lg:col-span-7" : "max-w-3xl")}>
-        <div className="mb-4 flex items-center gap-3">
+        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mb-4">
           <span className="mono-label text-accent">{index}</span>
-          <span className="h-px w-8 bg-border-subtle" aria-hidden="true" />
+          <span className="h-px w-6 bg-border-subtle sm:w-8" aria-hidden="true" />
           <span className="mono-label text-text-secondary">{eyebrow}</span>
         </div>
         <h2 className="display-section text-text-primary">{title}</h2>

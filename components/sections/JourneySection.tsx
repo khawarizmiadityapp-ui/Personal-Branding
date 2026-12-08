@@ -7,9 +7,9 @@ export function JourneySection() {
   return (
     <section
       id="journey"
-      className="border-b border-border-subtle bg-bg-primary py-24 md:py-32"
+      className="border-b border-border-subtle bg-bg-primary py-16 sm:py-20 md:py-32"
     >
-      <div className="editorial-container space-y-14">
+      <div className="editorial-container space-y-10 md:space-y-14">
         <Reveal>
           <SectionHeader
             index="06"
@@ -19,14 +19,14 @@ export function JourneySection() {
           />
         </Reveal>
 
-        <div className="relative border-l border-border-subtle pl-6 md:pl-10">
-          <div className="space-y-10">
+        <div className="relative border-l border-border-subtle pl-5 sm:pl-6 md:pl-10">
+          <div className="space-y-7 sm:space-y-10">
             {journeyEntries.map((entry, idx) => (
               <Reveal key={entry.id} delay={idx * 0.04}>
-                <article className="relative border border-border-subtle bg-bg-secondary p-6 md:p-8">
+                <article className="relative border border-border-subtle bg-bg-secondary p-5 sm:p-6 md:p-8">
                   {/* Timeline node marker */}
                   <span
-                    className="absolute -left-[31px] top-8 h-3 w-3 border border-accent bg-bg-primary md:-left-[47px]"
+                    className="absolute -left-[27px] top-7 h-3 w-3 border border-accent bg-bg-primary sm:-left-[31px] sm:top-8 md:-left-[47px]"
                     aria-hidden="true"
                   />
 
@@ -47,7 +47,7 @@ export function JourneySection() {
                     </div>
 
                     <div className="lg:col-span-8 space-y-4">
-                      <h3 className="font-display text-2xl font-bold uppercase tracking-tight text-text-primary">
+                      <h3 className="font-display text-xl font-bold uppercase tracking-tight text-text-primary sm:text-2xl">
                         {entry.title}
                       </h3>
                       <p className="text-sm leading-relaxed text-text-secondary md:text-base">

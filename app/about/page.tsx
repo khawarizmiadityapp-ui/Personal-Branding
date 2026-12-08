@@ -13,12 +13,12 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="pt-20">
-      <section className="border-b border-border-subtle bg-bg-primary py-16 md:py-24">
-        <div className="editorial-container space-y-6">
-          <div className="flex items-center gap-3">
+    <div className="pt-16 sm:pt-20">
+      <section className="border-b border-border-subtle bg-bg-primary py-12 sm:py-16 md:py-24">
+        <div className="editorial-container space-y-5 sm:space-y-6">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="mono-label text-accent">PROFILE</span>
-            <span className="h-px w-8 bg-border-subtle" aria-hidden="true" />
+            <span className="h-px w-6 bg-border-subtle sm:w-8" aria-hidden="true" />
             <span className="mono-label text-text-secondary">{profile.role}</span>
           </div>
           <h1 className="display-hero text-text-primary">{profile.name}</h1>

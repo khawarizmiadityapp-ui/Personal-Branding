@@ -6,9 +6,9 @@ export function ExpertiseSection() {
   return (
     <section
       id="expertise"
-      className="border-b border-border-subtle bg-bg-secondary/40 py-24 md:py-32"
+      className="border-b border-border-subtle bg-bg-secondary/40 py-16 sm:py-20 md:py-32"
     >
-      <div className="editorial-container space-y-14">
+      <div className="editorial-container space-y-10 md:space-y-14">
         <Reveal>
           <SectionHeader
             index="05"
@@ -25,11 +25,11 @@ export function ExpertiseSection() {
           {skillGroups.map((group) => (
             <div
               key={group.id}
-              className="flex flex-col justify-between border border-border-subtle bg-bg-primary p-6 transition-colors duration-200 hover:border-text-secondary/50 md:p-8"
+              className="flex flex-col justify-between border border-border-subtle bg-bg-primary p-5 transition-colors duration-200 hover:border-text-secondary/50 sm:p-6 md:p-8"
             >
               <div>
-                <div className="flex items-center justify-between border-b border-border-subtle pb-4">
-                  <h3 className="font-display text-2xl font-bold uppercase tracking-tight text-text-primary">
+                <div className="flex items-center justify-between gap-3 border-b border-border-subtle pb-4">
+                  <h3 className="font-display text-xl font-bold uppercase tracking-tight text-text-primary sm:text-2xl">
                     {group.category}
                   </h3>
                   <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent">

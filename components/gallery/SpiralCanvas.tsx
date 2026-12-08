@@ -214,8 +214,8 @@ export const SpiralCanvas = forwardRef<SpiralCanvasHandle, SpiralCanvasProps>(
 
       const resizeCanvas = () => {
         const rect = container.getBoundingClientRect();
-        const width = Math.max(280, Math.floor(rect.width));
-        const height = Math.max(380, Math.floor(rect.height));
+        const width = Math.max(260, Math.floor(rect.width));
+        const height = Math.max(320, Math.floor(rect.height));
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
         sizeRef.current = { width, height, dpr };
@@ -331,7 +331,7 @@ export const SpiralCanvas = forwardRef<SpiralCanvasHandle, SpiralCanvasProps>(
     return (
       <div
         ref={containerRef}
-        className="relative h-[480px] w-full overflow-hidden border border-border-subtle bg-bg-primary sm:h-[580px] lg:h-[680px]"
+        className="relative h-[380px] w-full overflow-hidden border border-border-subtle bg-bg-primary sm:h-[520px] lg:h-[680px]"
       >
         <canvas
           ref={canvasRef}

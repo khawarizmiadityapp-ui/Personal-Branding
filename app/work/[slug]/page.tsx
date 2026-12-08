@@ -45,10 +45,10 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const related = getRelatedProjects(project.slug, 3);
 
   return (
-    <article className="pt-20">
+    <article className="pt-16 sm:pt-20">
       {/* 1. Project Hero */}
-      <section className="border-b border-border-subtle bg-bg-primary py-14 md:py-20">
-        <div className="editorial-container space-y-10">
+      <section className="border-b border-border-subtle bg-bg-primary py-10 sm:py-14 md:py-20">
+        <div className="editorial-container space-y-8 sm:space-y-10">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <Link
               href="/work"
@@ -209,10 +209,10 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       {/* 4. Project Screenshots */}
       <section className="border-b border-border-subtle bg-bg-secondary/40 py-16 md:py-24">
         <div className="editorial-container space-y-8">
-          <div className="flex items-center justify-between border-b border-border-subtle pb-5">
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-border-subtle pb-5">
             <div>
               <p className="mono-label text-accent">06 // Visual Frames</p>
-              <h2 className="mt-2 font-display text-3xl font-bold uppercase text-text-primary">
+              <h2 className="mt-2 font-display text-2xl font-bold uppercase text-text-primary sm:text-3xl">
                 Project Screenshots
               </h2>
             </div>

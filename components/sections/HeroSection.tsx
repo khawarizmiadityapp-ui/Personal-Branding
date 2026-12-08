@@ -99,7 +99,7 @@ export function HeroSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative flex min-h-svh flex-col justify-between overflow-hidden border-b border-border-subtle bg-bg-primary pt-22 pb-6 md:pt-26 md:pb-8"
+      className="relative flex min-h-svh flex-col justify-between overflow-hidden border-b border-border-subtle bg-bg-primary pt-20 pb-5 sm:pt-22 sm:pb-6 md:pt-26 md:pb-8"
     >
       {/* 1. Architectural Grid Backdrop */}
       <div
@@ -144,18 +144,18 @@ export function HeroSection() {
       />
 
       {/* 4. Top Identity Strip + Left Editorial Typography & CTAs */}
-      <div className="editorial-container relative z-20 order-1 flex flex-1 flex-col justify-between gap-8">
-        <div className="hero-eyebrow flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle/80 pb-4">
-          <div className="flex items-center gap-3">
-            <span className="h-2 w-2 bg-accent" aria-hidden="true" />
-            <span className="mono-label text-text-primary">{profile.name}</span>
+      <div className="editorial-container relative z-20 order-1 flex flex-1 flex-col justify-between gap-6 sm:gap-8">
+        <div className="hero-eyebrow flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-b border-border-subtle/80 pb-3 sm:pb-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <span className="h-2 w-2 shrink-0 bg-accent" aria-hidden="true" />
+            <span className="mono-label truncate text-text-primary">{profile.name}</span>
           </div>
           <span className="mono-label text-text-secondary">{profile.role}</span>
         </div>
 
         <div
           ref={contentLayerRef}
-          className="my-auto max-w-2xl space-y-7 pt-2 md:max-w-[52%] lg:max-w-[50%] md:py-10"
+          className="my-auto max-w-2xl space-y-5 pt-1 sm:space-y-7 sm:pt-2 md:max-w-[52%] lg:max-w-[50%] md:py-10"
         >
           <h1 className="display-hero text-text-primary">
             <span className="block overflow-hidden">
@@ -171,16 +171,26 @@ export function HeroSection() {
             </span>
           </h1>
 
-          <p className="hero-meta max-w-lg text-base leading-relaxed text-text-secondary md:text-lg">
+          <p className="hero-meta max-w-lg text-sm leading-relaxed text-text-secondary sm:text-base md:text-lg">
             {profile.heroSubheadline}
           </p>
 
-          <div className="hero-meta flex flex-wrap items-center gap-4 pt-1">
-            <LinkButton href="/#selected-works" variant="primary" size="lg">
+          <div className="hero-meta flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+            <LinkButton
+              href="/#selected-works"
+              variant="primary"
+              size="lg"
+              className="w-full sm:w-auto"
+            >
               <span>Explore My Work</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </LinkButton>
-            <LinkButton href="/about" variant="secondary" size="lg">
+            <LinkButton
+              href="/about"
+              variant="secondary"
+              size="lg"
+              className="w-full sm:w-auto"
+            >
               <span>About Me</span>
             </LinkButton>
           </div>
@@ -188,7 +198,7 @@ export function HeroSection() {
       </div>
 
       {/* 5. Oversized Editorial Portrait Stage (Desktop & Tablet: 45-60% viewport width on right) */}
-      <div className="hero-portrait-reveal pointer-events-none relative z-10 order-2 mt-6 flex h-[44vh] min-h-[300px] w-full items-end justify-center md:order-none md:mt-0 md:h-auto md:min-h-0 md:absolute md:inset-y-0 md:right-[-2%] md:w-[50vw] md:justify-end lg:right-[0%] lg:w-[52vw] xl:w-[50vw] max-w-[820px]">
+      <div className="hero-portrait-reveal pointer-events-none relative z-10 order-2 mt-5 flex h-[38vh] min-h-[260px] max-h-[380px] w-full items-end justify-center sm:mt-6 sm:h-[44vh] sm:max-h-none md:order-none md:mt-0 md:h-auto md:min-h-0 md:absolute md:inset-y-0 md:right-[-2%] md:w-[50vw] md:justify-end lg:right-[0%] lg:w-[52vw] xl:w-[50vw] max-w-[820px]">
         <div
           ref={portraitLayerRef}
           className="relative h-full w-full md:h-[92vh] md:-mb-10 lg:h-[96vh] lg:-mb-12"
@@ -257,13 +267,13 @@ export function HeroSection() {
 
       {/* 6. Bottom Scroll Indicator */}
       <div className="editorial-container relative z-20 order-3 mt-4 md:mt-0">
-        <div className="hero-meta flex items-center justify-between border-t border-border-subtle/80 pt-4">
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary">
+        <div className="hero-meta flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border-subtle/80 pt-3.5 sm:pt-4">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-secondary sm:text-[11px]">
             01 // INTRODUCTION
           </span>
           <a
             href="#about"
-            className="group inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary transition-colors hover:text-accent"
+            className="group inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-text-secondary transition-colors hover:text-accent sm:text-[11px]"
           >
             <span>Scroll to Explore</span>
             <ArrowDown

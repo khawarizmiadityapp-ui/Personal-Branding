@@ -111,7 +111,7 @@ export function SpiralGallery({ items, config }: SpiralGalleryProps) {
       {/* Interactive Project Explorer HUD */}
       <div className="border border-border-subtle bg-bg-secondary">
         {/* Top Explorer Row: Active Project Specs & Actions */}
-        <div className="grid grid-cols-1 gap-6 border-b border-border-subtle p-5 lg:grid-cols-12 lg:items-center lg:p-6">
+        <div className="grid grid-cols-1 gap-5 border-b border-border-subtle p-4 sm:gap-6 sm:p-5 lg:grid-cols-12 lg:items-center lg:p-6">
           <div className="lg:col-span-7">
             <AnimatePresence mode="wait">
               <motion.div
@@ -155,10 +155,10 @@ export function SpiralGallery({ items, config }: SpiralGalleryProps) {
             </AnimatePresence>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 lg:col-span-5 lg:justify-end">
             <Link
               href={`/work/${activeItem.slug}`}
-              className="inline-flex items-center gap-2 border border-accent bg-accent px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent-ink transition-colors duration-200 hover:bg-[#e4ff7a]"
+              className="inline-flex w-full items-center justify-center gap-2 border border-accent bg-accent px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent-ink transition-colors duration-200 hover:bg-[#e4ff7a] sm:w-auto"
             >
               <span>Explore Case Study</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -169,7 +169,7 @@ export function SpiralGallery({ items, config }: SpiralGalleryProps) {
                 href={activeItem.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 border border-border-subtle bg-bg-primary px-4 py-3 font-mono text-xs uppercase tracking-[0.14em] text-text-primary transition-colors duration-200 hover:border-accent hover:text-accent"
+                className="inline-flex w-full items-center justify-center gap-2 border border-border-subtle bg-bg-primary px-4 py-3 font-mono text-xs uppercase tracking-[0.14em] text-text-primary transition-colors duration-200 hover:border-accent hover:text-accent sm:w-auto"
               >
                 <Code2 className="h-4 w-4" aria-hidden="true" />
                 <span>GitHub</span>
@@ -179,7 +179,7 @@ export function SpiralGallery({ items, config }: SpiralGalleryProps) {
         </div>
 
         {/* Bottom Control Row: Direct Orbital Jump Rail + Playback Controls */}
-        <div className="flex flex-col gap-4 px-5 py-4 lg:flex-row lg:items-center lg:justify-between lg:px-6">
+        <div className="flex flex-col gap-4 px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between lg:px-6">
           {/* Direct 01..08 Orbital Object Selector */}
           <div
             role="tablist"
@@ -201,7 +201,7 @@ export function SpiralGallery({ items, config }: SpiralGalleryProps) {
                   }}
                   disabled={canvasUnavailable || showStaticFallback}
                   className={cn(
-                    "h-8 min-w-8 border px-2 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors duration-200 cursor-pointer disabled:opacity-40",
+                    "h-9 min-w-9 border px-2 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors duration-200 cursor-pointer disabled:opacity-40 sm:h-8 sm:min-w-8",
                     isCurrent
                       ? "border-accent bg-accent text-accent-ink font-semibold"
                       : "border-border-subtle bg-bg-primary text-text-secondary hover:border-text-primary hover:text-text-primary"
@@ -214,7 +214,7 @@ export function SpiralGallery({ items, config }: SpiralGalleryProps) {
           </div>
 
           {/* Step, Autoplay, Sensitivity & View Toggle */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-start">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"

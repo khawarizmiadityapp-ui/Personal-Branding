@@ -15,9 +15,9 @@ export function AboutSection({ showFullLink = true }: AboutSectionProps) {
   return (
     <section
       id="about"
-      className="border-b border-border-subtle bg-bg-primary py-24 md:py-32"
+      className="border-b border-border-subtle bg-bg-primary py-16 sm:py-20 md:py-32"
     >
-      <div className="editorial-container space-y-14">
+      <div className="editorial-container space-y-10 md:space-y-14">
         <Reveal>
           <SectionHeader
             index="02"
@@ -38,7 +38,7 @@ export function AboutSection({ showFullLink = true }: AboutSectionProps) {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Asymmetric editorial lead + bio */}
           <Reveal className="lg:col-span-7 space-y-8">
-            <p className="font-display text-2xl font-semibold leading-snug tracking-tight text-text-primary md:text-3xl">
+            <p className="font-display text-xl font-semibold leading-snug tracking-tight text-text-primary sm:text-2xl md:text-3xl">
               {profile.about.lead}
             </p>
 

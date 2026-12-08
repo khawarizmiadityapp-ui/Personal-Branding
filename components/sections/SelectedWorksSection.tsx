@@ -11,9 +11,9 @@ export function SelectedWorksSection() {
   return (
     <section
       id="selected-works"
-      className="border-b border-border-subtle bg-bg-secondary/40 py-24 md:py-32"
+      className="border-b border-border-subtle bg-bg-secondary/40 py-16 sm:py-20 md:py-32"
     >
-      <div className="editorial-container space-y-12">
+      <div className="editorial-container space-y-8 sm:space-y-12">
         <Reveal>
           <SectionHeader
             index="03"

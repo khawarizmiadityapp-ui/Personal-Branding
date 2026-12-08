@@ -10,12 +10,12 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="pt-20">
-      <section className="border-b border-border-subtle bg-bg-primary py-16 md:py-24">
-        <div className="editorial-container space-y-6">
-          <div className="flex items-center gap-3">
+    <div className="pt-16 sm:pt-20">
+      <section className="border-b border-border-subtle bg-bg-primary py-12 sm:py-16 md:py-24">
+        <div className="editorial-container space-y-5 sm:space-y-6">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="mono-label text-accent">CONTACT</span>
-            <span className="h-px w-8 bg-border-subtle" aria-hidden="true" />
+            <span className="h-px w-6 bg-border-subtle sm:w-8" aria-hidden="true" />
             <span className="mono-label text-text-secondary">COLLABORATION &amp; INQUIRIES</span>
           </div>
           <h1 className="display-hero max-w-4xl text-text-primary">
@@ -27,17 +27,17 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="bg-bg-primary py-16 md:py-24">
-        <div className="editorial-container grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <section className="bg-bg-primary py-12 sm:py-16 md:py-24">
+        <div className="editorial-container grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7 space-y-6">
-            <div className="border border-border-subtle bg-bg-secondary p-8 space-y-4">
+            <div className="border border-border-subtle bg-bg-secondary p-5 sm:p-8 space-y-4">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-accent">
                 <Mail className="h-4 w-4" aria-hidden="true" />
                 <span>Direct Email</span>
               </div>
               <a
                 href={`mailto:${profile.contact.emailPlaceholder}`}
-                className="inline-block font-display text-2xl font-bold tracking-tight text-text-primary break-all transition-colors hover:text-accent md:text-3xl"
+                className="inline-block font-display text-xl font-bold tracking-tight text-text-primary break-all transition-colors hover:text-accent sm:text-2xl md:text-3xl"
               >
                 {profile.contact.emailPlaceholder}
               </a>
@@ -47,7 +47,7 @@ export default function ContactPage() {
               </p>
             </div>
 
-            <div className="border border-border-subtle bg-bg-secondary p-8 space-y-3">
+            <div className="border border-border-subtle bg-bg-secondary p-5 sm:p-8 space-y-3">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-text-secondary">
                 <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
                 <span>Location &amp; Availability</span>
@@ -68,13 +68,13 @@ export default function ContactPage() {
                 {profile.contact.socials.map((social) => (
                   <div
                     key={social.label}
-                    className="flex items-center justify-between gap-4 px-6 py-5"
+                    className="flex items-center justify-between gap-3 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5"
                   >
-                    <div>
-                      <p className="font-display text-lg font-semibold uppercase text-text-primary">
+                    <div className="min-w-0">
+                      <p className="font-display text-base font-semibold uppercase text-text-primary sm:text-lg">
                         {social.label}
                       </p>
-                      <p className="mt-1 font-mono text-xs text-text-secondary">
+                      <p className="mt-1 truncate font-mono text-xs text-text-secondary">
                         {social.href ? social.handle : social.placeholder}
                       </p>
                     </div>
@@ -83,13 +83,13 @@ export default function ContactPage() {
                         href={social.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex h-10 w-10 items-center justify-center border border-border-subtle text-text-primary transition-colors hover:border-accent hover:text-accent"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-border-subtle text-text-primary transition-colors hover:border-accent hover:text-accent"
                         aria-label={`Open ${social.label}`}
                       >
                         <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                       </a>
                     ) : (
-                      <span className="border border-border-subtle px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-text-secondary">
+                      <span className="shrink-0 border border-border-subtle px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-text-secondary">
                         Editable
                       </span>
                     )}

@@ -6,13 +6,13 @@ export function PhilosophySection() {
   return (
     <section
       id="philosophy"
-      className="border-b border-border-subtle bg-bg-secondary/50 py-24 md:py-32"
+      className="border-b border-border-subtle bg-bg-secondary/50 py-16 sm:py-20 md:py-32"
     >
-      <div className="editorial-container space-y-16">
-        <Reveal className="space-y-6">
-          <div className="flex items-center gap-3">
+      <div className="editorial-container space-y-10 md:space-y-16">
+        <Reveal className="space-y-5 sm:space-y-6">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="mono-label text-accent">07</span>
-            <span className="h-px w-8 bg-border-subtle" aria-hidden="true" />
+            <span className="h-px w-6 bg-border-subtle sm:w-8" aria-hidden="true" />
             <span className="mono-label text-text-secondary">Personal Philosophy</span>
           </div>
 
@@ -34,7 +34,7 @@ export function PhilosophySection() {
           {profile.philosophy.pillars.map((pillar) => (
             <div
               key={pillar.index}
-              className="flex flex-col justify-between gap-6 bg-bg-primary p-7 md:p-8"
+              className="flex flex-col justify-between gap-5 bg-bg-primary p-5 sm:gap-6 sm:p-7 md:p-8"
             >
               <span className="font-mono text-xs uppercase tracking-[0.16em] text-accent">
                 {pillar.index}

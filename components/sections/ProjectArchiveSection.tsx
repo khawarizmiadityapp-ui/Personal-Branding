@@ -92,6 +92,17 @@ export function ProjectArchiveSection({
     { scope: sectionRef, dependencies: [selectedCategory] }
   );
 
+  const handleViewportScroll = () => {
+    if (typeof window === "undefined" || window.innerWidth >= 1024) return;
+    const viewportEl = viewportRef.current;
+    const barEl = progressBarRef.current;
+    if (!viewportEl || !barEl) return;
+
+    const maxScroll = Math.max(1, viewportEl.scrollWidth - viewportEl.clientWidth);
+    const progress = Math.min(1, Math.max(0, viewportEl.scrollLeft / maxScroll));
+    barEl.style.transform = `scaleX(${progress.toFixed(4)})`;
+  };
+
   const handleManualScroll = (direction: -1 | 1) => {
     const viewportEl = viewportRef.current;
     if (!viewportEl) return;
@@ -119,7 +130,7 @@ export function ProjectArchiveSection({
     >
       <div
         ref={pinContainerRef}
-        className="flex min-h-svh flex-col justify-between py-16 lg:min-h-svh lg:overflow-x-hidden lg:pt-20 lg:pb-6"
+        className="flex flex-col justify-between gap-6 py-16 md:py-20 lg:min-h-svh lg:gap-0 lg:overflow-x-hidden lg:pt-20 lg:pb-6"
       >
         {/* Header + Category Filter Bar */}
         <div className="editorial-container space-y-4">
@@ -127,7 +138,7 @@ export function ProjectArchiveSection({
             index={sectionIndex}
             eyebrow="Project Archive · Horizontal Reel"
             title="BUILT & EXPLORED"
-            description="Scroll down to glide horizontally through all documented projects across web, mobile, and game development."
+            description="Swipe horizontally on mobile or scroll down on desktop to glide through all documented projects across web, mobile, and game development."
             className="pb-5 md:pb-5"
           />
 
@@ -146,7 +157,7 @@ export function ProjectArchiveSection({
                   aria-selected={active}
                   onClick={() => setSelectedCategory(category)}
                   className={cn(
-                    "relative border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-200 cursor-pointer",
+                    "relative border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors duration-200 cursor-pointer sm:px-3.5 sm:tracking-[0.14em]",
                     active
                       ? "border-accent text-accent-ink font-semibold"
                       : "border-border-subtle bg-bg-secondary text-text-secondary hover:border-text-primary hover:text-text-primary"
@@ -165,26 +176,27 @@ export function ProjectArchiveSection({
               );
             })}
 
-            <span className="ml-auto font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary">
+            <span className="w-full pt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-text-secondary sm:ml-auto sm:w-auto sm:pt-0">
               {String(filteredProjects.length).padStart(2, "0")} Entries
             </span>
           </div>
         </div>
 
         {/* Horizontal Project Track */}
-        <div className="my-auto py-4">
+        <div className="my-auto py-2 sm:py-4">
           <div
             ref={viewportRef}
-            className="overflow-x-auto lg:overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            onScroll={handleViewportScroll}
+            className="snap-x snap-mandatory scroll-px-[clamp(1rem,4vw,3.5rem)] overflow-x-auto lg:snap-none lg:overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             <div
               ref={trackRef}
-              className="flex w-max flex-nowrap items-stretch gap-5 px-[clamp(1.25rem,4vw,3.5rem)] lg:gap-7 will-change-transform"
+              className="flex w-max flex-nowrap items-stretch gap-4 px-[clamp(1rem,4vw,3.5rem)] sm:gap-5 lg:gap-7 will-change-transform"
             >
               {filteredProjects.map((project, idx) => (
                 <article
                   key={project.slug}
-                  className="group flex w-[82vw] max-w-[380px] shrink-0 snap-start flex-col sm:w-[360px] lg:w-[370px] xl:w-[400px]"
+                  className="group flex w-[84vw] max-w-[360px] shrink-0 snap-start flex-col sm:w-[360px] lg:w-[370px] xl:w-[400px]"
                 >
                   <Link
                     href={`/work/${project.slug}`}
@@ -232,7 +244,7 @@ export function ProjectArchiveSection({
                         ))}
                       </div>
 
-                      <div className="flex items-center justify-between border-t border-border-subtle/80 pt-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle/80 pt-2.5">
                         <Link
                           href={`/work/${project.slug}`}
                           className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-text-primary transition-colors duration-200 hover:text-accent"
