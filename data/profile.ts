@@ -26,7 +26,7 @@ export const profile: ProfileData = {
     education: {
       label: "Educational Background",
       value: "SMKN 1 Ciamis — PPLG",
-      note: "Pengembangan Perangkat Lunak dan Gim (Software & Game Development) · NIS 242510628.",
+      note: "Pengembangan Perangkat Lunak dan Gim (Software & Game Development).",
     },
     focusAreas: [
       "Web Development (Laravel & REST API)",
@@ -113,12 +113,6 @@ export const profile: ProfileData = {
         handle: "@rizmidicaprio_",
         href: "https://www.instagram.com/rizmidicaprio_/",
         placeholder: "instagram.com/rizmidicaprio_",
-      },
-      {
-        label: "WhatsApp",
-        handle: "+62 857-9812-5862",
-        href: "https://wa.me/6285798125862",
-        placeholder: "+62 857-9812-5862",
       },
     ],
   },

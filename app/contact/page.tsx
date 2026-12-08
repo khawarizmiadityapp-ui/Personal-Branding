@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Mail, MapPin } from "lucide-react";
+import { ContactForm } from "@/components/sections/ContactForm";
 import { LinkButton } from "@/components/ui/Button";
 import { profile } from "@/data/profile";
 
@@ -30,6 +31,8 @@ export default function ContactPage() {
       <section className="bg-bg-primary py-12 sm:py-16 md:py-24">
         <div className="editorial-container grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7 space-y-6">
+            <ContactForm recipientEmail={profile.contact.emailPlaceholder} />
+
             <div className="border border-border-subtle bg-bg-secondary p-5 sm:p-8 space-y-4">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-accent">
                 <Mail className="h-4 w-4" aria-hidden="true" />
@@ -42,12 +45,14 @@ export default function ContactPage() {
                 {profile.contact.emailPlaceholder}
               </a>
               <p className="text-sm leading-relaxed text-text-secondary">
-                Reach out directly via email or WhatsApp for web, mobile, API integration,
-                or creative development collaborations.
+                Reach out directly via email or the contact form above for web, mobile,
+                API integration, or creative development collaborations.
               </p>
             </div>
+          </div>
 
-            <div className="border border-border-subtle bg-bg-secondary p-5 sm:p-8 space-y-3">
+          <div className="lg:col-span-5 space-y-6">
+            <div className="border border-border-subtle bg-bg-secondary p-5 sm:p-6 space-y-3">
               <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-text-secondary">
                 <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
                 <span>Location &amp; Availability</span>
@@ -57,9 +62,6 @@ export default function ContactPage() {
               </p>
               <p className="text-sm text-text-secondary">{profile.availability}</p>
             </div>
-          </div>
-
-          <div className="lg:col-span-5 space-y-6">
             <div className="border border-border-subtle bg-bg-secondary">
               <div className="border-b border-border-subtle px-6 py-4">
                 <p className="mono-label text-accent">Social Profiles</p>
